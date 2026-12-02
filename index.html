@@ -215,58 +215,52 @@
     </header>
 
     <!-- ==========================================
-         VISTA 1: RESUMEN
+         VISTA 1: RESUMEN GENERAL
          ========================================== -->
     <main id="view-resumen" class="space-y-5 fade-slide">
-
-      <!-- Tarjeta Principal: Gasto Total y Balance Rápido -->
-      <section class="liquid-glass p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <!-- Tarjeta Principal de Gasto Total y Balance Rápido -->
+      <section class="liquid-glass p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gasto total del mes</p>
-            <div id="resumenTotalSpent" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">
-              $0
-            </div>
-            <p id="resumenBudgetSummary" class="text-xs text-slate-600 dark:text-slate-400 mt-1">
-              Presupuesto combinado: $0
-            </p>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gasto Total del Mes</span>
+            <div id="resumenTotalSpent" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">$0</div>
+            <div id="resumenBudgetSummary" class="text-xs text-slate-600 dark:text-slate-300 mt-1">Presupuesto combinado: $0</div>
           </div>
 
-          <div class="rounded-2xl bg-white/35 dark:bg-white/5 border border-white/20 px-4 py-3 sm:max-w-xs w-full">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-300">Balance rápido</div>
-            <div id="resumenQuickBalance" class="text-sm font-bold mt-0.5 leading-snug">Calculando...</div>
-          </div>
+          <button type="button" data-go-tab="balance"
+            class="liquid-pill px-4 py-2 text-xs font-semibold flex items-center gap-2 hover:bg-white/25 cursor-pointer">
+            <span>⚖️</span>
+            <span id="resumenQuickBalance">Calculando balance...</span>
+          </button>
         </div>
 
-        <!-- Barra global del presupuesto -->
-        <div class="mt-5">
-          <div class="flex justify-between text-xs font-medium mb-1.5">
-            <span class="text-slate-600 dark:text-slate-300">Uso del presupuesto mensual</span>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-600 dark:text-slate-300">Uso del presupuesto global</span>
             <span id="resumenGlobalPct" class="font-bold">0%</span>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden p-0.5">
+          <div class="w-full h-3 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden p-0.5">
             <div id="resumenGlobalBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-indigo-500" style="width: 0%"></div>
           </div>
         </div>
       </section>
 
-      <!-- Desglose Visual por Categoría -->
+      <!-- Desglose por Categoría -->
       <section class="liquid-glass p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-base sm:text-lg font-bold">Desglose por Categoría</h2>
-          <span id="categoryCountBadge" class="text-xs text-slate-500 dark:text-slate-400 font-medium">0 categorías</span>
+          <span id="categoryCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/30 dark:bg-white/10">0 categorías</span>
         </div>
         <div id="categoryBreakdownList" class="space-y-3.5">
           <!-- Renderizado dinámico -->
         </div>
       </section>
 
-      <!-- Últimos Movimientos -->
+      <!-- Movimientos Recientes -->
       <section class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-base sm:text-lg font-bold">Últimos Movimientos</h2>
-          <button type="button" data-go-tab="gastos"
-            class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">
+          <button type="button" data-go-tab="gastos" class="text-xs font-semibold text-sky-500 dark:text-sky-400 hover:underline cursor-pointer">
             Ver todos →
           </button>
         </div>
@@ -277,38 +271,60 @@
     </main>
 
     <!-- ==========================================
-         VISTA 2: GASTOS (HISTORIAL COMPLETO)
+         VISTA 2: GASTOS (HISTORIAL OPTIMIZADO)
          ========================================== -->
     <main id="view-gastos" class="hidden space-y-4 fade-slide">
-      <!-- Buscador, Filtros y Exportar -->
-      <section class="liquid-glass p-4 sm:p-5 space-y-3.5">
-        <div class="flex flex-col sm:flex-row gap-2.5">
+      <!-- Barra superior compacta: Buscador + Filtros + Ordenar + CSV -->
+      <section class="liquid-glass p-4 sm:p-5 space-y-3">
+        <!-- Fila 1: Buscador con botón limpiar + CSV -->
+        <div class="flex items-center gap-2">
           <div class="relative flex-1">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-60">🔍</span>
-            <input id="searchInput" type="text" placeholder="Buscar gasto, ej. mascotas, supermercado..."
-              class="liquid-input w-full pl-9 pr-4 py-2.5 text-sm" />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-60 pointer-events-none">🔍</span>
+            <input id="searchInput" type="text" placeholder="Buscar gasto, ej. mascotas, súper..."
+              class="liquid-input w-full pl-9 pr-9 py-2.5 text-sm" />
+            <button id="clearSearchBtn" type="button" aria-label="Limpiar búsqueda"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-500/20 hover:bg-slate-500/35 text-xs flex items-center justify-center cursor-pointer transition">
+              ✕
+            </button>
           </div>
-          <div class="flex items-center gap-2">
-            <select id="filterPayer" class="liquid-input px-3 py-2.5 text-xs sm:text-sm cursor-pointer">
-              <option value="ALL" class="text-slate-900">Pagado por ambos</option>
+          <button id="exportCsvBtn" type="button" title="Exportar historial a CSV"
+            class="liquid-pill px-3.5 py-2.5 text-xs font-semibold hover:bg-white/20 cursor-pointer shrink-0 flex items-center gap-1.5">
+            <span>📥</span><span class="hidden sm:inline">CSV</span>
+          </button>
+        </div>
+
+        <!-- Fila 2: Filtro por pagador + Ordenar + Resumen filtrado -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+            <select id="filterPayer" aria-label="Filtrar por quién pagó"
+              class="liquid-input flex-1 sm:flex-initial px-3 py-2 text-xs font-semibold cursor-pointer">
+              <option value="ALL" class="text-slate-900">👥 Todos</option>
               <option value="p1" id="filterP1Opt" class="text-slate-900">Christian</option>
               <option value="p2" id="filterP2Opt" class="text-slate-900">Rita</option>
             </select>
-            <button id="exportCsvBtn" type="button"
-              class="liquid-pill px-3.5 py-2.5 text-xs font-semibold hover:bg-white/20 cursor-pointer shrink-0">
-              📥 CSV
-            </button>
+
+            <select id="sortExpenses" aria-label="Ordenar gastos"
+              class="liquid-input flex-1 sm:flex-initial px-3 py-2 text-xs font-semibold cursor-pointer">
+              <option value="date-desc" class="text-slate-900">🕒 Más recientes</option>
+              <option value="date-asc" class="text-slate-900">📅 Más antiguos</option>
+              <option value="amount-desc" class="text-slate-900">⬇️ Mayor monto</option>
+              <option value="amount-asc" class="text-slate-900">⬆️ Menor monto</option>
+            </select>
+          </div>
+
+          <div id="filteredSummaryBadge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-1">
+            0 gastos · $0
           </div>
         </div>
 
-        <!-- Chips de Filtro Rápido por Categoría -->
-        <div id="categoryChipsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Fila 3: Chips horizontales desplazables con contador por categoría -->
+        <div id="categoryChipsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-1">
           <!-- Renderizado dinámico -->
         </div>
       </section>
 
-      <!-- Lista Completa de Gastos -->
-      <section id="fullExpenseList" class="space-y-2.5">
+      <!-- Lista Agrupada Cronológicamente o Ordenada -->
+      <section id="fullExpenseList" class="space-y-4">
         <!-- Renderizado dinámico -->
       </section>
     </main>
@@ -620,12 +636,12 @@
             <label for="expCategory" class="block text-xs font-semibold mb-1 ml-1">Categoría</label>
             <select id="expCategory" class="liquid-input w-full px-3.5 py-2.5 text-sm cursor-pointer">
               <option value="Mascotas" class="text-slate-900">🐾 Mascotas</option>
-              <option value="Hogar" class="text-slate-900">🏠 Hogar</option>
               <option value="Supermercado" class="text-slate-900">🛒 Supermercado</option>
+              <option value="Hogar y Cuentas" class="text-slate-900">🏠 Hogar y Cuentas</option>
               <option value="Comida y Salidas" class="text-slate-900">🍽️ Comida y Salidas</option>
-              <option value="Cuentas y Servicios" class="text-slate-900">⚡ Cuentas y Servicios</option>
               <option value="Transporte" class="text-slate-900">🚗 Transporte</option>
               <option value="Salud" class="text-slate-900">🩺 Salud</option>
+              <option value="Entretenimiento" class="text-slate-900">🎬 Entretenimiento</option>
               <option value="Otros" class="text-slate-900">✨ Otros</option>
             </select>
           </div>
@@ -744,16 +760,22 @@
 
     // Metadatos de Categorías (con Mascotas en ámbar/naranja distintivo)
     const CATEGORIES = {
-      'Mascotas':            { icon: '🐾', bar: 'from-amber-400 to-orange-500', chip: 'border-amber-400/40 bg-amber-500/15 text-amber-600 dark:text-amber-300' },
-      'Hogar':               { icon: '🏠', bar: 'from-sky-400 to-blue-500',     chip: 'border-sky-400/30 bg-sky-500/10 text-sky-600 dark:text-sky-300' },
-      'Supermercado':        { icon: '🛒', bar: 'from-emerald-400 to-teal-500', chip: 'border-emerald-400/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' },
-      'Comida y Salidas':    { icon: '🍽️', bar: 'from-fuchsia-400 to-pink-500', chip: 'border-fuchsia-400/30 bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-300' },
-      'Cuentas y Servicios': { icon: '⚡', bar: 'from-indigo-400 to-violet-500',chip: 'border-indigo-400/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300' },
-      'Transporte':          { icon: '🚗', bar: 'from-cyan-400 to-sky-500',     chip: 'border-cyan-400/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300' },
-      'Salud':               { icon: '🩺', bar: 'from-rose-400 to-red-500',     chip: 'border-rose-400/30 bg-rose-500/10 text-rose-600 dark:text-rose-300' },
-      'Otros':               { icon: '✨', bar: 'from-slate-400 to-slate-500',  chip: 'border-slate-400/30 bg-slate-500/10 text-slate-600 dark:text-slate-300' },
-      'Liquidación':         { icon: '🤝', bar: 'from-emerald-400 to-green-500',chip: 'border-emerald-400/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' }
+      'Mascotas':        { icon: '🐾', bar: 'from-amber-400 to-orange-500',  chip: 'border-amber-400/40 bg-amber-500/15 text-amber-600 dark:text-amber-300' },
+      'Supermercado':    { icon: '🛒', bar: 'from-emerald-400 to-teal-500',  chip: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' },
+      'Hogar y Cuentas': { icon: '🏠', bar: 'from-sky-400 to-indigo-500',    chip: 'border-sky-400/35 bg-sky-500/15 text-sky-600 dark:text-sky-300' },
+      'Comida y Salidas':{ icon: '🍽️', bar: 'from-fuchsia-400 to-pink-500',  chip: 'border-fuchsia-400/35 bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300' },
+      'Transporte':      { icon: '🚗', bar: 'from-cyan-400 to-sky-500',      chip: 'border-cyan-400/35 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300' },
+      'Salud':           { icon: '🩺', bar: 'from-rose-400 to-red-500',      chip: 'border-rose-400/35 bg-rose-500/15 text-rose-600 dark:text-rose-300' },
+      'Entretenimiento': { icon: '🎬', bar: 'from-violet-400 to-purple-500', chip: 'border-violet-400/35 bg-violet-500/15 text-violet-600 dark:text-violet-300' },
+      'Otros':           { icon: '✨', bar: 'from-slate-400 to-slate-500',   chip: 'border-slate-400/35 bg-slate-500/15 text-slate-600 dark:text-slate-300' },
+      'Liquidación':     { icon: '🤝', bar: 'from-emerald-400 to-green-500', chip: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300' }
     };
+
+    // Normalizar categorías antiguas al catálogo actual
+    function normalizeCategory(cat) {
+      if (cat === 'Hogar' || cat === 'Cuentas y Servicios') return 'Hogar y Cuentas';
+      return CATEGORIES[cat] ? cat : 'Otros';
+    }
 
     const CURRENCY_CONFIG = {
       CLP: { locale: 'es-CL', symbol: '$', decimals: 0 },
@@ -765,6 +787,7 @@
     // Estado inicial precargado si la sala es nueva en Firebase
     function createInitialState() {
       const today = new Date().toISOString().split('T')[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
       return {
         currency: 'CLP',
         p1: { name: 'Christian', budget: 700000 },
@@ -782,16 +805,6 @@
           },
           {
             id: 'exp-2',
-            desc: 'Arriendo mensual',
-            amount: 520000,
-            category: 'Hogar',
-            date: today,
-            payer: 'p1',
-            splitType: 'proportional',
-            customP1Pct: 50
-          },
-          {
-            id: 'exp-3',
             desc: 'Supermercado semanal',
             amount: 115000,
             category: 'Supermercado',
@@ -801,11 +814,11 @@
             customP1Pct: 50
           },
           {
-            id: 'exp-4',
-            desc: 'Luz, agua e internet',
-            amount: 68000,
-            category: 'Cuentas y Servicios',
-            date: today,
+            id: 'exp-3',
+            desc: 'Arriendo y cuentas del hogar',
+            amount: 588000,
+            category: 'Hogar y Cuentas',
+            date: yesterday,
             payer: 'p1',
             splitType: 'proportional',
             customP1Pct: 50
@@ -818,6 +831,8 @@
     let state = createInitialState();
     let activeTheme = 'dark';
     let activeCategoryChip = 'ALL';
+    let pendingDeleteId = null;
+    let pendingDeleteTimer = null;
     let confirmCallback = null;
 
     let db = null;
@@ -1069,6 +1084,7 @@
 
       state.expenses.forEach(exp => {
         const amt = Number(exp.amount) || 0;
+        const cat = normalizeCategory(exp.category);
         if (exp.payer === 'p1') p1Paid += amt;
         else p2Paid += amt;
 
@@ -1077,9 +1093,9 @@
         p2Share += amt * ratios.p2;
 
         // Las liquidaciones ajustan el balance, pero no inflan el gasto mensual por categoría
-        if (exp.category !== 'Liquidación') {
+        if (cat !== 'Liquidación') {
           totalSpent += amt;
-          catTotals[exp.category] = (catTotals[exp.category] || 0) + amt;
+          catTotals[cat] = (catTotals[cat] || 0) + amt;
         }
       });
 
@@ -1175,17 +1191,39 @@
 
     function renderCategoryChips() {
       const container = document.getElementById('categoryChipsContainer');
-      const cats = ['ALL', 'Mascotas', 'Hogar', 'Supermercado', 'Comida y Salidas', 'Cuentas y Servicios', 'Transporte', 'Salud', 'Otros'];
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const payerFilter = document.getElementById('filterPayer').value;
+
+      // Contar gastos que coinciden con búsqueda y pagador para mostrar contadores reales en los chips
+      const baseFiltered = state.expenses.filter(exp => {
+        const matchPayer = payerFilter === 'ALL' || exp.payer === payerFilter;
+        const matchSearch = !query || exp.desc.toLowerCase().includes(query) || normalizeCategory(exp.category).toLowerCase().includes(query);
+        return matchPayer && matchSearch;
+      });
+
+      const counts = { ALL: baseFiltered.length };
+      baseFiltered.forEach(exp => {
+        const cat = normalizeCategory(exp.category);
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+
+      const cats = ['ALL', 'Mascotas', 'Supermercado', 'Hogar y Cuentas', 'Comida y Salidas', 'Transporte', 'Salud', 'Entretenimiento', 'Otros'];
       container.innerHTML = cats.map(cat => {
         const active = activeCategoryChip === cat;
+        const count = counts[cat] || 0;
         const label = cat === 'ALL' ? 'Todos' : `${CATEGORIES[cat].icon} ${cat}`;
         const activeStyle = active
-          ? 'bg-sky-500 text-white border-sky-400 shadow-md'
-          : 'bg-white/30 dark:bg-white/5 border-white/20 hover:bg-white/40 dark:hover:bg-white/10';
+          ? 'bg-gradient-to-r from-sky-500/85 to-indigo-500/85 text-white border-sky-300/60 shadow-md shadow-sky-500/20'
+          : 'bg-white/35 dark:bg-white/5 border-white/20 hover:bg-white/50 dark:hover:bg-white/10';
+        const badgeStyle = active
+          ? 'bg-white/25 text-white'
+          : 'bg-slate-900/10 dark:bg-white/10 text-slate-600 dark:text-slate-300';
+
         return `
           <button type="button" data-chip-cat="${cat}"
-            class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 cursor-pointer ${activeStyle}">
-            ${label}
+            class="cat-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-md transition shrink-0 cursor-pointer ${activeStyle}">
+            <span>${label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${badgeStyle}">${count}</span>
           </button>
         `;
       }).join('');
@@ -1193,93 +1231,189 @@
       container.querySelectorAll('.cat-chip').forEach(btn => {
         btn.addEventListener('click', () => {
           activeCategoryChip = btn.getAttribute('data-chip-cat');
+          pendingDeleteId = null;
           renderCategoryChips();
           renderFullExpenseList();
         });
       });
     }
 
+    // Formateador de encabezados cronológicos estilo iOS ("Hoy", "Ayer" o fecha legible)
+    function formatDayHeader(dateStr) {
+      if (!dateStr) return 'Sin fecha';
+      const todayStr = new Date().toISOString().split('T')[0];
+      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      if (dateStr === todayStr) return 'Hoy';
+      if (dateStr === yesterdayStr) return 'Ayer';
+
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const formatted = d.toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' });
+      return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    }
+
     function renderFullExpenseList() {
       const container = document.getElementById('fullExpenseList');
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const payerFilter = document.getElementById('filterPayer').value;
+      const sortBy = document.getElementById('sortExpenses').value;
+
+      // Mostrar u ocultar botón limpiar búsqueda
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (query) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
 
       const filtered = state.expenses.filter(exp => {
-        const matchCat = activeCategoryChip === 'ALL' || exp.category === activeCategoryChip;
+        const cat = normalizeCategory(exp.category);
+        const matchCat = activeCategoryChip === 'ALL' || cat === activeCategoryChip;
         const matchPayer = payerFilter === 'ALL' || exp.payer === payerFilter;
-        const matchSearch = !query || exp.desc.toLowerCase().includes(query) || exp.category.toLowerCase().includes(query);
+        const matchSearch = !query || exp.desc.toLowerCase().includes(query) || cat.toLowerCase().includes(query);
         return matchCat && matchPayer && matchSearch;
       });
 
-      if (filtered.length === 0) {
+      // Ordenar según selección
+      const sorted = [...filtered].sort((a, b) => {
+        if (sortBy === 'date-asc') return String(a.date).localeCompare(String(b.date));
+        if (sortBy === 'amount-desc') return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+        if (sortBy === 'amount-asc') return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+        return String(b.date).localeCompare(String(a.date));
+      });
+
+      // Actualizar resumen compacto de resultados filtrados
+      const totalFiltered = sorted.reduce((acc, e) => acc + (normalizeCategory(e.category) !== 'Liquidación' ? (Number(e.amount) || 0) : 0), 0);
+      document.getElementById('filteredSummaryBadge').textContent =
+        `${sorted.length} ${sorted.length === 1 ? 'gasto' : 'gastos'} · ${formatMoney(totalFiltered)}`;
+
+      if (sorted.length === 0) {
         container.innerHTML = `
-          <div class="liquid-glass p-10 text-center space-y-1.5">
+          <div class="liquid-glass p-10 text-center space-y-2">
             <div class="text-3xl">🫧</div>
-            <p class="font-semibold text-sm">No se encontraron gastos</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Prueba con otro filtro o agrega un nuevo movimiento.</p>
+            <p class="font-bold text-sm">No hay gastos que coincidan</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Prueba cambiando los filtros o toca "+ Gasto" para registrar uno nuevo.</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(exp => expenseCardHtml(exp, true)).join('');
+      // Si está ordenado por fecha, agrupar cronológicamente por día con subtotal diario
+      if (sortBy === 'date-desc' || sortBy === 'date-asc') {
+        const groups = new Map();
+        sorted.forEach(exp => {
+          const key = exp.date || 'Sin fecha';
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(exp);
+        });
 
-      // Eventos de editar y eliminar
+        let html = '';
+        groups.forEach((items, dateKey) => {
+          const dayTotal = items.reduce((sum, item) => sum + (normalizeCategory(item.category) !== 'Liquidación' ? (Number(item.amount) || 0) : 0), 0);
+          html += `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-2 pt-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  ${escapeHtml(formatDayHeader(dateKey))}
+                </span>
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  ${formatMoney(dayTotal)}
+                </span>
+              </div>
+              <div class="space-y-2">
+                ${items.map(exp => expenseCardHtml(exp, true, false)).join('')}
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      } else {
+        // Si está ordenado por monto, mostrar lista continua indicando la fecha en cada tarjeta
+        container.innerHTML = `
+          <div class="space-y-2">
+            ${sorted.map(exp => expenseCardHtml(exp, true, true)).join('')}
+          </div>
+        `;
+      }
+
+      // Eventos de editar y eliminación rápida en dos toques
       container.querySelectorAll('.edit-exp-btn').forEach(btn => {
         btn.addEventListener('click', () => openExpenseModal(btn.getAttribute('data-id')));
       });
 
       container.querySelectorAll('.delete-exp-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-id');
-          openConfirm('Eliminar gasto', 'Este gasto se eliminará para ambos en tiempo real.', async () => {
+          if (pendingDeleteId === id) {
+            clearTimeout(pendingDeleteTimer);
+            pendingDeleteId = null;
             state.expenses = state.expenses.filter(e => e.id !== id);
             await persistState();
             showToast('Gasto eliminado');
-          });
+          } else {
+            pendingDeleteId = id;
+            renderFullExpenseList();
+            clearTimeout(pendingDeleteTimer);
+            pendingDeleteTimer = setTimeout(() => {
+              if (pendingDeleteId === id) {
+                pendingDeleteId = null;
+                renderFullExpenseList();
+              }
+            }, 3000);
+          }
         });
       });
     }
 
-    function expenseCardHtml(exp, withActions) {
-      const meta = CATEGORIES[exp.category] || CATEGORIES['Otros'];
+    function expenseCardHtml(exp, withActions, showDateInline = true) {
+      const cat = normalizeCategory(exp.category);
+      const meta = CATEGORIES[cat] || CATEGORIES['Otros'];
       const payerName = exp.payer === 'p1' ? state.p1.name : state.p2.name;
       const payerColor = exp.payer === 'p1' ? 'text-sky-500 dark:text-sky-400' : 'text-fuchsia-500 dark:text-fuchsia-400';
       const ratios = getSplitRatios(exp.splitType, exp.customP1Pct);
-      const splitLabel = exp.category === 'Liquidación'
+      const splitLabel = cat === 'Liquidación'
         ? 'Pago directo'
         : exp.splitType === '50-50'
           ? '50/50'
-          : `${Math.round(ratios.p1 * 100)}/${Math.round(ratios.p2 * 100)}`;
+          : exp.splitType === 'proportional'
+            ? `Prop. ${Math.round(ratios.p1 * 100)}/${Math.round(ratios.p2 * 100)}`
+            : `Pers. ${Math.round(ratios.p1 * 100)}/${Math.round(ratios.p2 * 100)}`;
+
+      const isConfirmingDelete = pendingDeleteId === exp.id;
 
       return `
-        <article class="liquid-glass p-4 flex items-center justify-between gap-3">
+        <article class="liquid-glass p-3.5 sm:p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-11 h-11 rounded-2xl border flex items-center justify-center text-xl shrink-0 ${meta.chip}">
+            <div class="w-11 h-11 rounded-2xl border flex items-center justify-center text-xl shrink-0 shadow-inner ${meta.chip}">
               ${meta.icon}
             </div>
             <div class="min-w-0">
-              <h4 class="font-bold text-sm truncate">${escapeHtml(exp.desc)}</h4>
-              <div class="flex flex-wrap items-center gap-x-2 text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+              <h4 class="font-bold text-sm leading-snug truncate">${escapeHtml(exp.desc)}</h4>
+              <div class="flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                 <span>Pagó <strong class="${payerColor}">${escapeHtml(payerName)}</strong></span>
                 <span>•</span>
-                <span>${splitLabel}</span>
-                <span>•</span>
-                <span>${exp.date}</span>
+                <span class="px-1.5 py-0.2 rounded-md bg-white/35 dark:bg-white/5 font-medium">${splitLabel}</span>
+                ${showDateInline ? `<span>•</span><span>${escapeHtml(formatDayHeader(exp.date))}</span>` : ''}
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <div class="text-right mr-1">
-              <div class="font-extrabold text-sm">${formatMoney(exp.amount)}</div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(exp.category)}</div>
+            <div class="text-right">
+              <div class="font-extrabold text-sm sm:text-base tracking-tight">${formatMoney(exp.amount)}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(cat)}</div>
             </div>
             ${withActions ? `
-              <button type="button" data-id="${exp.id}" title="Editar"
-                class="edit-exp-btn liquid-pill w-8 h-8 flex items-center justify-center text-xs hover:bg-white/25 cursor-pointer">✏️</button>
-              <button type="button" data-id="${exp.id}" title="Eliminar"
-                class="delete-exp-btn liquid-pill w-8 h-8 flex items-center justify-center text-xs text-rose-500 hover:bg-rose-500/20 cursor-pointer">✕</button>
+              <div class="flex items-center gap-1.5 ml-1">
+                <button type="button" data-id="${exp.id}" title="Editar gasto"
+                  class="edit-exp-btn liquid-pill w-8 h-8 flex items-center justify-center text-xs hover:bg-white/25 cursor-pointer">✏️</button>
+                <button type="button" data-id="${exp.id}" title="${isConfirmingDelete ? 'Toca de nuevo para borrar' : 'Eliminar gasto'}"
+                  class="delete-exp-btn h-8 px-2.5 rounded-full text-xs font-bold flex items-center justify-center transition cursor-pointer ${
+                    isConfirmingDelete
+                      ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30'
+                      : 'liquid-pill w-8 px-0 text-rose-500 hover:bg-rose-500/20'
+                  }">
+                  ${isConfirmingDelete ? '¿Borrar?' : '✕'}
+                </button>
+              </div>
             ` : ''}
           </div>
         </article>
@@ -1367,12 +1501,13 @@
       if (editId) {
         const exp = state.expenses.find(e => e.id === editId);
         if (!exp) return;
+        const normalizedCat = normalizeCategory(exp.category);
         title.textContent = 'Editar Gasto';
         btn.textContent = 'Guardar Cambios';
         document.getElementById('expEditId').value = exp.id;
         document.getElementById('expDesc').value = exp.desc;
         document.getElementById('expAmount').value = exp.amount;
-        document.getElementById('expCategory').value = exp.category === 'Liquidación' ? 'Otros' : exp.category;
+        document.getElementById('expCategory').value = normalizedCat === 'Liquidación' ? 'Otros' : normalizedCat;
         document.getElementById('expDate').value = exp.date;
         document.querySelector(`input[name="expPayer"][value="${exp.payer}"]`).checked = true;
         document.querySelector(`input[name="expSplitType"][value="${exp.splitType}"]`).checked = true;
@@ -1586,13 +1721,25 @@
             customP1Pct: debtor === 'p1' ? 0 : 100
           });
           await persistState();
-          showToast('¡Cuentas saldadas! 🎉');
+          showToast('Cuentas saldadas y sincronizadas');
         }
       );
     });
 
-    document.getElementById('searchInput').addEventListener('input', renderFullExpenseList);
-    document.getElementById('filterPayer').addEventListener('change', renderFullExpenseList);
+    document.getElementById('searchInput').addEventListener('input', () => {
+      renderCategoryChips();
+      renderFullExpenseList();
+    });
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      renderCategoryChips();
+      renderFullExpenseList();
+    });
+    document.getElementById('filterPayer').addEventListener('change', () => {
+      renderCategoryChips();
+      renderFullExpenseList();
+    });
+    document.getElementById('sortExpenses').addEventListener('change', renderFullExpenseList);
     document.getElementById('exportCsvBtn').addEventListener('click', exportToCsv);
 
     document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
