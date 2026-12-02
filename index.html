@@ -669,11 +669,23 @@
 
         <div>
           <label class="block text-xs font-semibold mb-1.5 ml-1">Forma de dividir</label>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="expSplitType" value="50-50" checked class="peer sr-only" />
               <div class="liquid-input text-center py-2.5 px-1 text-xs font-semibold peer-checked:bg-indigo-500/30 peer-checked:border-indigo-400 transition">
                 50 / 50
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="expSplitType" value="100-p1" class="peer sr-only" />
+              <div id="modalSplit100P1" class="liquid-input text-center py-2.5 px-1 text-xs font-semibold peer-checked:bg-sky-500/30 peer-checked:border-sky-400 transition truncate">
+                100% Christian
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="expSplitType" value="100-p2" class="peer sr-only" />
+              <div id="modalSplit100P2" class="liquid-input text-center py-2.5 px-1 text-xs font-semibold peer-checked:bg-fuchsia-500/30 peer-checked:border-fuchsia-400 transition truncate">
+                100% Rita
               </div>
             </label>
             <label class="cursor-pointer">
@@ -682,7 +694,7 @@
                 Proporcional
               </div>
             </label>
-            <label class="cursor-pointer">
+            <label class="cursor-pointer col-span-2 sm:col-span-2">
               <input type="radio" name="expSplitType" value="custom" class="peer sr-only" />
               <div class="liquid-input text-center py-2.5 px-1 text-xs font-semibold peer-checked:bg-indigo-500/30 peer-checked:border-indigo-400 transition">
                 Personalizado
@@ -1073,6 +1085,8 @@
     // Calcular cuotas según regla de división
     function getSplitRatios(splitType, customP1Pct = 50) {
       if (splitType === '50-50') return { p1: 0.5, p2: 0.5 };
+      if (splitType === '100-p1') return { p1: 1, p2: 0 };
+      if (splitType === '100-p2') return { p1: 0, p2: 1 };
       if (splitType === 'proportional') {
         const total = (state.p1.budget || 0) + (state.p2.budget || 0);
         if (total <= 0) return { p1: 0.5, p2: 0.5 };
@@ -1134,6 +1148,8 @@
       document.getElementById('payerModalP2Btn').textContent = state.p2.name;
       document.getElementById('modalRadioP1').textContent = state.p1.name;
       document.getElementById('modalRadioP2').textContent = state.p2.name;
+      document.getElementById('modalSplit100P1').textContent = `100% ${state.p1.name}`;
+      document.getElementById('modalSplit100P2').textContent = `100% ${state.p2.name}`;
 
       // Formulario de configuración
       document.getElementById('cfgNameP1').value = state.p1.name;
@@ -1490,9 +1506,13 @@
         ? 'Pago directo'
         : exp.splitType === '50-50'
           ? '50/50'
-          : exp.splitType === 'proportional'
-            ? `Prop. ${Math.round(ratios.p1 * 100)}/${Math.round(ratios.p2 * 100)}`
-            : `Pers. ${Math.round(ratios.p1 * 100)}/${Math.round(ratios.p2 * 100)}`;
+          : exp.splitType === '100-p1'
+            ? `100% ${state.p1.name}`
+            : exp.splitType === '100-p2'
+              ? `100% ${state.p2.name}`
+              : exp.splitType === 'proportional'
+                ? `Prop. ${Math.round(ratios.p1 * 100)}/${Math.round(ratios.p2 * 100)}`
+                : `Pers. ${Math.round(ratios.p1 * 100)}/${Math.round(ratios.p2 * 100)}`;
 
       const isConfirmingDelete = pendingDeleteId === exp.id;
 
