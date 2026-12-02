@@ -194,9 +194,9 @@
     <header class="flex items-center justify-between gap-3 mb-6">
       <div>
         <h1 id="headerTitle" class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">Christian & Rita</h1>
-        <div class="flex items-center gap-2 mt-1">
+        <div class="flex items-center gap-2 mt-1" id="syncBadgeWrapper" title="Conectando con Firebase Realtime Database...">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="syncStatusText" class="text-xs text-slate-600 dark:text-slate-400 font-medium">Conectando sincronización...</span>
+          <span id="syncStatusText" class="text-xs text-slate-600 dark:text-slate-400 font-medium">Conectando a Firebase...</span>
         </div>
       </div>
 
@@ -725,12 +725,22 @@
   </div>
 
   <!-- ==========================================
-       LÓGICA JAVASCRIPT + FIREBASE FIRESTORE
+       LÓGICA JAVASCRIPT + FIREBASE REALTIME DB
        ========================================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Configuración exacta de tu proyecto Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpnfELm7t5DzmgUTPK6a_elvpe9TFJFeA",
+      authDomain: "gastos-hogar-984c0.firebaseapp.com",
+      databaseURL: "https://gastos-hogar-984c0-default-rtdb.firebaseio.com",
+      projectId: "gastos-hogar-984c0",
+      storageBucket: "gastos-hogar-984c0.firebasestorage.app",
+      messagingSenderId: "232572569710",
+      appId: "1:232572569710:web:84c04610d07c5305dd3e7f"
+    };
 
     // Metadatos de Categorías (con Mascotas en ámbar/naranja distintivo)
     const CATEGORIES = {
@@ -752,7 +762,7 @@
       MXN: { locale: 'es-MX', symbol: '$', decimals: 2 }
     };
 
-    // Estado inicial precargado si la sala es nueva
+    // Estado inicial precargado si la sala es nueva en Firebase
     function createInitialState() {
       const today = new Date().toISOString().split('T')[0];
       return {
@@ -804,24 +814,24 @@
       };
     }
 
-    // Estado local en memoria
+    // Estado local en memoria + respaldo localStorage
     let state = createInitialState();
     let activeTheme = 'dark';
     let activeCategoryChip = 'ALL';
     let confirmCallback = null;
 
-    // Variables de Firebase
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     let db = null;
-    let auth = null;
-    let currentUser = null;
     let unsubscribeRoom = null;
     let currentRoomCode = getInitialRoomCode();
 
     function getInitialRoomCode() {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = params.get('sala');
-      if (fromUrl && fromUrl.trim()) return sanitizeRoomCode(fromUrl);
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get('sala');
+        if (fromUrl && fromUrl.trim()) return sanitizeRoomCode(fromUrl);
+        const savedRoom = localStorage.getItem('pareja_room_code');
+        if (savedRoom && savedRoom.trim()) return sanitizeRoomCode(savedRoom);
+      } catch (_) {}
       return 'CHRISTIAN-RITA-2026';
     }
 
@@ -829,110 +839,143 @@
       return code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32) || 'CHRISTIAN-RITA-2026';
     }
 
-    // Indicador de estado de sincronización
-    function setSyncStatus(mode, text) {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncStatusText');
-      label.textContent = text;
-      dot.className = 'w-2 h-2 rounded-full';
-      if (mode === 'live') dot.classList.add('bg-emerald-400');
-      else if (mode === 'saving') dot.classList.add('bg-sky-400', 'animate-pulse');
-      else dot.classList.add('bg-amber-400');
+    function loadBackupFromLocal(roomCode) {
+      try {
+        const raw = localStorage.getItem(`pareja_backup_${roomCode}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.p1 && parsed.p2) {
+            state = {
+              currency: parsed.currency || 'CLP',
+              p1: parsed.p1,
+              p2: parsed.p2,
+              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+            };
+          }
+        }
+      } catch (_) {}
     }
 
-    // Inicializar Firebase y autenticar ANTES de cualquier consulta
-    async function initCloudSync() {
+    function saveBackupToLocal(roomCode, data) {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          setSyncStatus('offline', 'Modo local (sin nube configurada)');
-          renderAll();
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
+        localStorage.setItem('pareja_room_code', roomCode);
+        localStorage.setItem(`pareja_backup_${roomCode}`, JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    // Indicador visual de estado en encabezado
+    function setSyncStatus(mode, text, detail = '') {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusText');
+      const wrapper = document.getElementById('syncBadgeWrapper');
+      label.textContent = text;
+      wrapper.title = detail || text;
+      dot.className = 'w-2 h-2 rounded-full transition-colors';
+
+      if (mode === 'live') {
+        dot.classList.add('bg-emerald-400');
+      } else if (mode === 'saving') {
+        dot.classList.add('bg-sky-400', 'animate-pulse');
+      } else {
+        dot.classList.add('bg-rose-400');
+      }
+    }
+
+    // Inicializar Firebase Realtime Database
+    function initCloudSync() {
+      try {
         const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        currentUser = auth.currentUser;
-        if (!currentUser) {
-          setSyncStatus('offline', 'Sesión local');
-          renderAll();
-          return;
-        }
-
+        db = getDatabase(app);
         subscribeToRoom(currentRoomCode);
       } catch (err) {
-        console.error('Error inicializando sincronización:', err);
-        setSyncStatus('offline', 'Modo local');
+        console.error('Error inicializando Firebase:', err);
+        setSyncStatus('offline', 'Sin conexión / Error Firebase', err.message || 'No se pudo iniciar Firebase');
+        loadBackupFromLocal(currentRoomCode);
         renderAll();
       }
     }
 
-    // Suscribirse en tiempo real a la sala compartida
+    // Escuchar en tiempo real la ruta hogares/{codigoHogar}
     function subscribeToRoom(roomCode) {
-      if (!db || !currentUser) return;
-      if (unsubscribeRoom) unsubscribeRoom();
+      if (!db) return;
+      if (typeof unsubscribeRoom === 'function') {
+        unsubscribeRoom();
+      }
 
       currentRoomCode = sanitizeRoomCode(roomCode);
+      loadBackupFromLocal(currentRoomCode);
       document.getElementById('currentRoomCodeDisplay').textContent = currentRoomCode;
-      setSyncStatus('saving', 'Sincronizando sala...');
+      setSyncStatus('saving', 'Sincronizando...', `Conectando a hogares/${currentRoomCode}`);
 
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'couple_rooms', currentRoomCode);
+      const roomRef = ref(db, `hogares/${currentRoomCode}`);
 
-      unsubscribeRoom = onSnapshot(
+      unsubscribeRoom = onValue(
         roomRef,
-        async (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
+        async (snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.val();
             state = {
               currency: data.currency || 'CLP',
               p1: data.p1 || { name: 'Christian', budget: 700000 },
               p2: data.p2 || { name: 'Rita', budget: 600000 },
-              expenses: Array.isArray(data.expenses) ? data.expenses : []
+              expenses: Array.isArray(data.expenses)
+                ? data.expenses.filter(Boolean)
+                : (data.expenses && typeof data.expenses === 'object' ? Object.values(data.expenses) : [])
             };
-            setSyncStatus('live', 'Sincronizado en tiempo real');
+            saveBackupToLocal(currentRoomCode, state);
+            setSyncStatus('live', 'Sincronizado', `Conectado en vivo a hogares/${currentRoomCode}`);
             renderAll();
           } else {
-            // Primera vez en esta sala: precargar datos iniciales
+            // Nodo vacío por primera vez: inicializar con valores por defecto en Firebase
             state = createInitialState();
             await persistState();
-            setSyncStatus('live', 'Sincronizado en tiempo real');
             renderAll();
           }
         },
-        (err) => {
-          console.error('Error en onSnapshot:', err);
-          setSyncStatus('offline', 'Error de conexión');
+        (error) => {
+          console.error('Error en onValue de Realtime Database:', error);
+          const isPermission = String(error?.code || error?.message || '').toLowerCase().includes('permission');
+          const msg = isPermission
+            ? 'Sin conexión / Error de reglas'
+            : 'Sin conexión (usando respaldo local)';
+          const detail = isPermission
+            ? 'Revisa las Reglas en Firebase Realtime Database (permite .read y .write en hogares/$codigoHogar)'
+            : (error?.message || 'Error de red con Firebase');
+          setSyncStatus('offline', msg, detail);
+          renderAll();
         }
       );
     }
 
-    // Guardar cambios en Firestore
+    // Guardar estado completo en hogares/{codigoHogar} + respaldo localStorage
     async function persistState() {
-      if (!db || !currentUser) {
-        renderAll();
+      saveBackupToLocal(currentRoomCode, state);
+      renderAll();
+
+      if (!db) {
+        setSyncStatus('offline', 'Sin conexión (guardado local)');
         return;
       }
+
       try {
-        setSyncStatus('saving', 'Guardando...');
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'couple_rooms', currentRoomCode);
-        await setDoc(roomRef, {
+        setSyncStatus('saving', 'Guardando...', `Escribiendo en hogares/${currentRoomCode}`);
+        const roomRef = ref(db, `hogares/${currentRoomCode}`);
+        await set(roomRef, {
           currency: state.currency,
           p1: state.p1,
           p2: state.p2,
           expenses: state.expenses,
           updatedAt: Date.now()
         });
-        setSyncStatus('live', 'Sincronizado en tiempo real');
-      } catch (err) {
-        console.error('Error guardando estado:', err);
-        setSyncStatus('offline', 'No se pudo guardar');
+        setSyncStatus('live', 'Sincronizado', `Última sincronización: ${new Date().toLocaleTimeString()}`);
+      } catch (error) {
+        console.error('Error guardando en Firebase:', error);
+        const isPermission = String(error?.code || error?.message || '').toLowerCase().includes('permission');
+        setSyncStatus(
+          'offline',
+          isPermission ? 'Sin conexión / Error de reglas' : 'Error al guardar en nube',
+          error?.message || 'Verifica tu conexión o reglas de Firebase'
+        );
       }
     }
 
