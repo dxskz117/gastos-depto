@@ -274,9 +274,8 @@
          VISTA 2: GASTOS (HISTORIAL OPTIMIZADO)
          ========================================== -->
     <main id="view-gastos" class="hidden space-y-4 fade-slide">
-      <!-- Barra superior compacta: Buscador + Filtros + Ordenar + CSV -->
-      <section class="liquid-glass p-4 sm:p-5 space-y-3">
-        <!-- Fila 1: Buscador con botón limpiar + CSV -->
+      <!-- Barra superior limpia: Buscador + Botón Menú Flotante de Filtros + CSV -->
+      <section class="liquid-glass p-3.5 sm:p-4 space-y-2.5">
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-60 pointer-events-none">🔍</span>
@@ -287,39 +286,29 @@
               ✕
             </button>
           </div>
+
+          <!-- Botón Disparador del Menú Flotante Central -->
+          <button id="openFilterModalBtn" type="button"
+            class="liquid-pill px-3.5 py-2.5 text-xs font-semibold hover:bg-white/25 cursor-pointer shrink-0 flex items-center gap-1.5 relative">
+            <span>🎛️</span>
+            <span>Filtros</span>
+            <span id="activeFiltersBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500 text-white">1</span>
+          </button>
+
           <button id="exportCsvBtn" type="button" title="Exportar historial a CSV"
             class="liquid-pill px-3.5 py-2.5 text-xs font-semibold hover:bg-white/20 cursor-pointer shrink-0 flex items-center gap-1.5">
             <span>📥</span><span class="hidden sm:inline">CSV</span>
           </button>
         </div>
 
-        <!-- Fila 2: Filtro por pagador + Ordenar + Resumen filtrado -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-1 sm:flex-initial">
-            <select id="filterPayer" aria-label="Filtrar por quién pagó"
-              class="liquid-input flex-1 sm:flex-initial px-3 py-2 text-xs font-semibold cursor-pointer">
-              <option value="ALL" class="text-slate-900">👥 Todos</option>
-              <option value="p1" id="filterP1Opt" class="text-slate-900">Christian</option>
-              <option value="p2" id="filterP2Opt" class="text-slate-900">Rita</option>
-            </select>
-
-            <select id="sortExpenses" aria-label="Ordenar gastos"
-              class="liquid-input flex-1 sm:flex-initial px-3 py-2 text-xs font-semibold cursor-pointer">
-              <option value="date-desc" class="text-slate-900">🕒 Más recientes</option>
-              <option value="date-asc" class="text-slate-900">📅 Más antiguos</option>
-              <option value="amount-desc" class="text-slate-900">⬇️ Mayor monto</option>
-              <option value="amount-asc" class="text-slate-900">⬆️ Menor monto</option>
-            </select>
+        <!-- Resumen compacto + Etiqueta rápida del filtro activo -->
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div id="activeFilterSummaryPill" class="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate">
+            Mostrando: Todos · Más recientes
           </div>
-
-          <div id="filteredSummaryBadge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-1">
+          <div id="filteredSummaryBadge" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
             0 gastos · $0
           </div>
-        </div>
-
-        <!-- Fila 3: Chips horizontales desplazables con contador por categoría -->
-        <div id="categoryChipsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-1">
-          <!-- Renderizado dinámico -->
         </div>
       </section>
 
@@ -503,48 +492,47 @@
     </main>
 
     <!-- ==========================================
-         VISTA 4: BALANCE INTELIGENTE
+         VISTA 4: BALANCE Y LIQUIDACIÓN
          ========================================== -->
     <main id="view-balance" class="hidden space-y-5 fade-slide">
-      <!-- Tarjeta Hero de Transferencia -->
-      <section class="liquid-glass p-6 sm:p-7 text-center space-y-3">
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/25">
-          ⚖️ Liquidación del Mes
-        </span>
-        <h2 id="balanceHeadline" class="text-2xl sm:text-3xl font-extrabold tracking-tight pt-1">
-          Calculando balance...
-        </h2>
-        <p id="balanceSubtext" class="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
-          Calculado según lo que pagó cada uno y su cuota real en cada gasto.
+      <section class="liquid-glass p-6 text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-sky-400/25 to-fuchsia-500/25 border border-white/30 text-2xl mx-auto">
+          ⚖️
+        </div>
+        <h2 id="balanceHeadline" class="text-xl sm:text-2xl font-extrabold leading-snug">Están a mano 🎉</h2>
+        <p id="balanceSubtext" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
+          No hay deudas pendientes entre ambos.
         </p>
 
-        <div id="settleActionContainer" class="pt-3 hidden">
+        <div id="settleActionContainer" class="pt-2 hidden">
           <button id="settleUpBtn" type="button"
-            class="px-6 py-3 rounded-full font-bold text-sm text-white bg-gradient-to-r from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/25 hover:brightness-110 active:scale-95 transition cursor-pointer">
-            ✓ Registrar pago y saldar cuentas
+            class="px-6 py-3 rounded-full font-bold text-sm text-white bg-gradient-to-r from-emerald-500 to-teal-500 shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer">
+            ✓ Marcar como Saldado
           </button>
         </div>
       </section>
 
-      <!-- Comparativa Detallada de Ambos -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <section class="liquid-glass p-5 space-y-3">
           <div class="flex items-center gap-3">
             <div id="balAvatarP1" class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-white font-bold flex items-center justify-center">C</div>
-            <h3 id="balNameP1" class="font-bold text-base">Christian</h3>
+            <div>
+              <h3 id="balNameP1" class="font-bold text-base">Christian</h3>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Detalle individual</span>
+            </div>
           </div>
-          <div class="space-y-2 text-sm">
-            <div class="flex justify-between py-1.5 border-b border-white/10">
-              <span class="text-slate-600 dark:text-slate-400">Total pagado</span>
+          <div class="space-y-2 text-xs sm:text-sm pt-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500 dark:text-slate-400">Pagó directamente:</span>
               <span id="balPaidP1" class="font-bold">$0</span>
             </div>
-            <div class="flex justify-between py-1.5 border-b border-white/10">
-              <span class="text-slate-600 dark:text-slate-400">Cuota que le corresponde</span>
+            <div class="flex justify-between">
+              <span class="text-slate-500 dark:text-slate-400">Su cuota real:</span>
               <span id="balShareP1" class="font-bold">$0</span>
             </div>
-            <div class="flex justify-between py-1.5">
-              <span class="text-slate-600 dark:text-slate-400">Diferencia neta</span>
-              <span id="balNetP1" class="font-extrabold">$0</span>
+            <div class="border-t border-white/15 pt-2 flex justify-between font-bold">
+              <span>Saldo neto:</span>
+              <span id="balNetP1">$0</span>
             </div>
           </div>
         </section>
@@ -552,20 +540,23 @@
         <section class="liquid-glass p-5 space-y-3">
           <div class="flex items-center gap-3">
             <div id="balAvatarP2" class="w-10 h-10 rounded-full bg-gradient-to-br from-fuchsia-400 to-rose-500 text-white font-bold flex items-center justify-center">R</div>
-            <h3 id="balNameP2" class="font-bold text-base">Rita</h3>
+            <div>
+              <h3 id="balNameP2" class="font-bold text-base">Rita</h3>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Detalle individual</span>
+            </div>
           </div>
-          <div class="space-y-2 text-sm">
-            <div class="flex justify-between py-1.5 border-b border-white/10">
-              <span class="text-slate-600 dark:text-slate-400">Total pagado</span>
+          <div class="space-y-2 text-xs sm:text-sm pt-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500 dark:text-slate-400">Pagó directamente:</span>
               <span id="balPaidP2" class="font-bold">$0</span>
             </div>
-            <div class="flex justify-between py-1.5 border-b border-white/10">
-              <span class="text-slate-600 dark:text-slate-400">Cuota que le corresponde</span>
+            <div class="flex justify-between">
+              <span class="text-slate-500 dark:text-slate-400">Su cuota real:</span>
               <span id="balShareP2" class="font-bold">$0</span>
             </div>
-            <div class="flex justify-between py-1.5">
-              <span class="text-slate-600 dark:text-slate-400">Diferencia neta</span>
-              <span id="balNetP2" class="font-extrabold">$0</span>
+            <div class="border-t border-white/15 pt-2 flex justify-between font-bold">
+              <span>Saldo neto:</span>
+              <span id="balNetP2">$0</span>
             </div>
           </div>
         </section>
@@ -575,66 +566,70 @@
   </div>
 
   <!-- ==========================================
-       NAVEGACIÓN INFERIOR FLOTANTE + BOTÓN + GASTO
+       BARRA DE NAVEGACIÓN FLOTANTE INFERIOR (iOS)
        ========================================== -->
-  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg flex items-center gap-2.5">
-    <div class="liquid-glass-strong flex-1 p-1.5 rounded-full flex items-center justify-between shadow-2xl">
+  <nav aria-label="Navegación principal" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-lg">
+    <div class="liquid-glass-strong rounded-full p-1.5 flex items-center justify-between gap-1 shadow-2xl">
       <button type="button" data-tab="resumen"
-        class="nav-tab flex-1 py-2.5 px-2 rounded-full text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 transition cursor-pointer bg-white/85 dark:bg-white/20 shadow-sm">
-        <span>📊</span><span>Resumen</span>
+        class="nav-tab flex-1 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition cursor-pointer bg-white/85 dark:bg-white/20 shadow-sm">
+        <span class="text-base leading-none">🏠</span>
+        <span>Resumen</span>
       </button>
+
       <button type="button" data-tab="gastos"
-        class="nav-tab flex-1 py-2.5 px-2 rounded-full text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 transition cursor-pointer opacity-70 hover:opacity-100">
-        <span>🧾</span><span>Gastos</span>
+        class="nav-tab flex-1 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition cursor-pointer opacity-70 hover:opacity-100">
+        <span class="text-base leading-none">🧾</span>
+        <span>Gastos</span>
       </button>
+
+      <button id="openExpenseModalBtn" type="button"
+        class="mx-1 px-4 py-2.5 rounded-full font-bold text-xs text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 shadow-lg shadow-indigo-500/30 hover:brightness-110 active:scale-95 transition flex items-center gap-1 shrink-0 cursor-pointer">
+        <span class="text-base leading-none">+</span>
+        <span>Gasto</span>
+      </button>
+
       <button type="button" data-tab="presupuesto"
-        class="nav-tab flex-1 py-2.5 px-2 rounded-full text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 transition cursor-pointer opacity-70 hover:opacity-100">
-        <span>💰</span><span>Presupuesto</span>
+        class="nav-tab flex-1 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition cursor-pointer opacity-70 hover:opacity-100">
+        <span class="text-base leading-none">💳</span>
+        <span>Presupuesto</span>
       </button>
+
       <button type="button" data-tab="balance"
-        class="nav-tab flex-1 py-2.5 px-2 rounded-full text-[11px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 transition cursor-pointer opacity-70 hover:opacity-100">
-        <span>⚖️</span><span>Balance</span>
+        class="nav-tab flex-1 py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition cursor-pointer opacity-70 hover:opacity-100">
+        <span class="text-base leading-none">⚖️</span>
+        <span>Balance</span>
       </button>
     </div>
-
-    <button id="openExpenseModalBtn" type="button" aria-label="Agregar gasto"
-      class="w-14 h-14 sm:w-auto sm:h-13 sm:px-5 rounded-full font-bold text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 shadow-xl shadow-indigo-500/35 hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
-      <span class="text-xl leading-none">+</span>
-      <span class="hidden sm:inline text-xs">Gasto</span>
-    </button>
   </nav>
 
   <!-- ==========================================
-       MODAL SHEET iOS: AGREGAR / EDITAR GASTO
+       MODAL SHEET: AGREGAR / EDITAR GASTO
        ========================================== -->
   <div id="expenseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/55 backdrop-blur-md">
-    <div class="liquid-glass-strong w-full max-w-lg rounded-t-[30px] sm:rounded-[30px] p-5 sm:p-6 max-h-[92vh] overflow-y-auto sheet-up">
-      <div class="w-10 h-1 rounded-full bg-slate-400/40 mx-auto mb-4 sm:hidden"></div>
-      <div class="flex items-center justify-between mb-4">
+    <div class="liquid-glass-strong w-full sm:max-w-lg rounded-t-[32px] sm:rounded-[32px] p-6 max-h-[92vh] overflow-y-auto sheet-up space-y-4">
+      <div class="flex items-center justify-between">
         <h3 id="expenseModalTitle" class="text-lg font-bold">Nuevo Gasto</h3>
         <button id="closeExpenseModalBtn" type="button" class="liquid-pill w-8 h-8 flex items-center justify-center text-xs cursor-pointer">✕</button>
       </div>
 
       <form id="expenseForm" class="space-y-4">
-        <input id="expEditId" type="hidden" />
+        <input type="hidden" id="expEditId" value="" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="expDesc" class="block text-xs font-semibold mb-1 ml-1">Descripción</label>
-            <input id="expDesc" type="text" required placeholder="Ej. Comida y arena mascotas"
-              class="liquid-input w-full px-3.5 py-2.5 text-sm" />
-          </div>
-          <div>
-            <label for="expAmount" class="block text-xs font-semibold mb-1 ml-1">Monto</label>
-            <input id="expAmount" type="number" required min="1" step="any" placeholder="Ej. 38000"
-              class="liquid-input w-full px-3.5 py-2.5 text-sm font-bold" />
-          </div>
+        <div>
+          <label for="expDesc" class="block text-xs font-semibold mb-1.5 ml-1">Descripción</label>
+          <input id="expDesc" type="text" required placeholder="Ej. Comida mascotas, Supermercado, Luz..."
+            class="liquid-input w-full px-4 py-3 text-sm" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="expCategory" class="block text-xs font-semibold mb-1 ml-1">Categoría</label>
-            <select id="expCategory" class="liquid-input w-full px-3.5 py-2.5 text-sm cursor-pointer">
+            <label for="expAmount" class="block text-xs font-semibold mb-1.5 ml-1">Monto</label>
+            <input id="expAmount" type="number" required min="1" step="any" placeholder="0"
+              class="liquid-input w-full px-4 py-3 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="expCategory" class="block text-xs font-semibold mb-1.5 ml-1">Categoría</label>
+            <select id="expCategory" class="liquid-input w-full px-3.5 py-3 text-sm cursor-pointer">
               <option value="Mascotas" class="text-slate-900">🐾 Mascotas</option>
               <option value="Supermercado" class="text-slate-900">🛒 Supermercado</option>
               <option value="Hogar y Cuentas" class="text-slate-900">🏠 Hogar y Cuentas</option>
@@ -645,76 +640,145 @@
               <option value="Otros" class="text-slate-900">✨ Otros</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="expDate" class="block text-xs font-semibold mb-1 ml-1">Fecha</label>
+            <label class="block text-xs font-semibold mb-1.5 ml-1">¿Quién pagó?</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="expPayer" value="p1" checked class="peer sr-only" />
+                <div id="modalRadioP1" class="liquid-input text-center py-2.5 px-2 text-xs font-semibold peer-checked:bg-sky-500/30 peer-checked:border-sky-400 transition truncate">
+                  Christian
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="expPayer" value="p2" class="peer sr-only" />
+                <div id="modalRadioP2" class="liquid-input text-center py-2.5 px-2 text-xs font-semibold peer-checked:bg-fuchsia-500/30 peer-checked:border-fuchsia-400 transition truncate">
+                  Rita
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="expDate" class="block text-xs font-semibold mb-1.5 ml-1">Fecha</label>
             <input id="expDate" type="date" required class="liquid-input w-full px-3.5 py-2.5 text-sm" />
           </div>
         </div>
 
-        <!-- Quién pagó -->
         <div>
-          <label class="block text-xs font-semibold mb-1.5 ml-1">¿Quién pagó?</label>
-          <div class="grid grid-cols-2 gap-3">
-            <label class="cursor-pointer">
-              <input type="radio" name="expPayer" value="p1" checked class="peer sr-only" />
-              <div class="liquid-input px-4 py-2.5 text-center text-sm font-semibold peer-checked:bg-sky-500/25 peer-checked:border-sky-400 transition">
-                <span id="modalRadioP1">Christian</span>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="expPayer" value="p2" class="peer sr-only" />
-              <div class="liquid-input px-4 py-2.5 text-center text-sm font-semibold peer-checked:bg-fuchsia-500/25 peer-checked:border-fuchsia-400 transition">
-                <span id="modalRadioP2">Rita</span>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <!-- Tipo de división -->
-        <div>
-          <label class="block text-xs font-semibold mb-1.5 ml-1">División del gasto</label>
+          <label class="block text-xs font-semibold mb-1.5 ml-1">Forma de dividir</label>
           <div class="grid grid-cols-3 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="expSplitType" value="50-50" checked class="peer sr-only" />
-              <div class="liquid-input px-2 py-2.5 text-center text-xs font-semibold peer-checked:bg-indigo-500/25 peer-checked:border-indigo-400 transition">
+              <div class="liquid-input text-center py-2.5 px-1 text-xs font-semibold peer-checked:bg-indigo-500/30 peer-checked:border-indigo-400 transition">
                 50 / 50
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="expSplitType" value="proportional" class="peer sr-only" />
-              <div class="liquid-input px-2 py-2.5 text-center text-xs font-semibold peer-checked:bg-indigo-500/25 peer-checked:border-indigo-400 transition">
+              <div class="liquid-input text-center py-2.5 px-1 text-xs font-semibold peer-checked:bg-indigo-500/30 peer-checked:border-indigo-400 transition">
                 Proporcional
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="expSplitType" value="custom" class="peer sr-only" />
-              <div class="liquid-input px-2 py-2.5 text-center text-xs font-semibold peer-checked:bg-indigo-500/25 peer-checked:border-indigo-400 transition">
-                Personalizada
+              <div class="liquid-input text-center py-2.5 px-1 text-xs font-semibold peer-checked:bg-indigo-500/30 peer-checked:border-indigo-400 transition">
+                Personalizado
               </div>
             </label>
           </div>
         </div>
 
-        <!-- Personalizada -->
-        <div id="customSplitContainer" class="hidden rounded-2xl bg-white/30 dark:bg-white/5 p-3.5 border border-white/20 space-y-2">
+        <div id="customSplitContainer" class="hidden p-3.5 rounded-2xl bg-white/25 dark:bg-white/5 border border-white/15 space-y-2">
           <div class="flex justify-between text-xs font-semibold">
             <span id="customP1PctLabel">Christian: 50%</span>
             <span id="customP2PctLabel">Rita: 50%</span>
           </div>
-          <input id="customSplitSlider" type="range" min="0" max="100" value="50" class="w-full accent-sky-400 cursor-pointer" />
+          <input id="customSplitSlider" type="range" min="0" max="100" step="5" value="50" class="w-full accent-sky-400 cursor-pointer" />
         </div>
 
-        <!-- Vista previa en vivo -->
-        <div class="rounded-2xl bg-white/30 dark:bg-white/5 px-4 py-3 border border-white/20 flex items-center justify-between text-xs">
-          <span class="text-slate-600 dark:text-slate-300">Cuota estimada:</span>
-          <span id="splitPreviewText" class="font-bold">Christian $0 · Rita $0</span>
+        <div class="rounded-2xl bg-white/30 dark:bg-white/5 px-4 py-2.5 text-xs flex items-center justify-between border border-white/15">
+          <span class="text-slate-500 dark:text-slate-400">Cuota por persona:</span>
+          <span id="splitPreviewText" class="font-bold">$0 · $0</span>
         </div>
 
-        <button type="submit" id="saveExpenseBtn"
-          class="w-full py-3.5 rounded-full font-bold text-sm text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 shadow-lg hover:brightness-110 active:scale-[0.98] transition cursor-pointer">
+        <button id="saveExpenseBtn" type="submit"
+          class="w-full py-3.5 rounded-full font-bold text-sm text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 shadow-lg hover:brightness-110 active:scale-[0.99] transition cursor-pointer">
           Guardar Gasto
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL FLOTANTE CENTRAL: FILTROS Y ORDEN
+       ========================================== -->
+  <div id="filterCenterModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md">
+    <div id="filterCenterDialog" class="liquid-glass-strong w-full max-w-md rounded-[30px] p-5 sm:p-6 max-h-[88vh] overflow-y-auto sheet-up space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎛️</span>
+          <h3 class="text-lg font-bold">Filtrar y Ordenar</h3>
+        </div>
+        <button id="closeFilterModalBtn" type="button" class="liquid-pill w-8 h-8 flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <!-- Sección Categorías (Mascotas y demás) -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Categoría</label>
+        <div id="categoryChipsContainer" class="grid grid-cols-2 gap-2">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <!-- Sección Quién pagó -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">¿Quién pagó?</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-payer-val="ALL" class="payer-modal-btn liquid-input py-2.5 px-2 text-xs font-semibold text-center cursor-pointer transition">
+            👥 Todos
+          </button>
+          <button type="button" data-payer-val="p1" id="payerModalP1Btn" class="payer-modal-btn liquid-input py-2.5 px-2 text-xs font-semibold text-center cursor-pointer transition">
+            Christian
+          </button>
+          <button type="button" data-payer-val="p2" id="payerModalP2Btn" class="payer-modal-btn liquid-input py-2.5 px-2 text-xs font-semibold text-center cursor-pointer transition">
+            Rita
+          </button>
+        </div>
+      </div>
+
+      <!-- Sección Ordenar por -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ordenar por</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-sort-val="date-desc" class="sort-modal-btn liquid-input py-2.5 px-3 text-xs font-semibold text-left cursor-pointer transition">
+            🕒 Más recientes
+          </button>
+          <button type="button" data-sort-val="date-asc" class="sort-modal-btn liquid-input py-2.5 px-3 text-xs font-semibold text-left cursor-pointer transition">
+            📅 Más antiguos
+          </button>
+          <button type="button" data-sort-val="amount-desc" class="sort-modal-btn liquid-input py-2.5 px-3 text-xs font-semibold text-left cursor-pointer transition">
+            ⬇️ Mayor monto
+          </button>
+          <button type="button" data-sort-val="amount-asc" class="sort-modal-btn liquid-input py-2.5 px-3 text-xs font-semibold text-left cursor-pointer transition">
+            ⬆️ Menor monto
+          </button>
+        </div>
+      </div>
+
+      <!-- Acciones inferiores del menú flotante -->
+      <div class="flex items-center gap-2.5 pt-2 border-t border-white/15">
+        <button id="resetFiltersBtn" type="button"
+          class="liquid-pill flex-1 py-2.5 text-xs font-semibold hover:bg-white/20 cursor-pointer">
+          Restablecer
+        </button>
+        <button id="applyFiltersCloseBtn" type="button"
+          class="flex-1 py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-sky-500 to-indigo-500 shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer">
+          Ver resultados
+        </button>
+      </div>
     </div>
   </div>
 
@@ -831,6 +895,8 @@
     let state = createInitialState();
     let activeTheme = 'dark';
     let activeCategoryChip = 'ALL';
+    let activePayerFilter = 'ALL';
+    let activeSortOption = 'date-desc';
     let pendingDeleteId = null;
     let pendingDeleteTimer = null;
     let confirmCallback = null;
@@ -1064,8 +1130,8 @@
       document.getElementById('currentRoomCodeDisplay').textContent = currentRoomCode;
 
       // Etiquetas dinámicas
-      document.getElementById('filterP1Opt').textContent = state.p1.name;
-      document.getElementById('filterP2Opt').textContent = state.p2.name;
+      document.getElementById('payerModalP1Btn').textContent = state.p1.name;
+      document.getElementById('payerModalP2Btn').textContent = state.p2.name;
       document.getElementById('modalRadioP1').textContent = state.p1.name;
       document.getElementById('modalRadioP2').textContent = state.p2.name;
 
@@ -1125,7 +1191,7 @@
       renderRecentExpenses();
 
       // --- 2. VISTA GASTOS ---
-      renderCategoryChips();
+      renderFilterModalControls();
       renderFullExpenseList();
 
       // --- 3. VISTA PRESUPUESTO ---
@@ -1139,12 +1205,12 @@
         p1RealSpent += amt * r.p1;
         p2RealSpent += amt * r.p2;
       });
+
       renderPersonBudgetCard('P1', state.p1.name, state.p1.budget, p1RealSpent, p1RatioPct, 'from-sky-400 to-indigo-500');
       renderPersonBudgetCard('P2', state.p2.name, state.p2.budget, p2RealSpent, p2RatioPct, 'from-fuchsia-400 to-rose-500');
 
       // --- 4. VISTA BALANCE ---
       renderBalanceView(p1Paid, p2Paid, p1Share, p2Share, p1Net);
-      updateSplitPreview();
     }
 
     function renderCategoryBreakdown(catTotals, totalSpent) {
@@ -1153,25 +1219,26 @@
       document.getElementById('categoryCountBadge').textContent = `${entries.length} ${entries.length === 1 ? 'categoría' : 'categorías'}`;
 
       if (entries.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-4">Aún no hay gastos registrados este mes.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-3">Aún no hay gastos registrados este mes.</p>`;
         return;
       }
 
-      container.innerHTML = entries.map(([cat, amt]) => {
+      container.innerHTML = entries.map(([cat, amount]) => {
         const meta = CATEGORIES[cat] || CATEGORIES['Otros'];
-        const pct = totalSpent > 0 ? Math.round((amt / totalSpent) * 100) : 0;
+        const pct = totalSpent > 0 ? Math.round((amount / totalSpent) * 100) : 0;
         return `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs sm:text-sm">
               <div class="flex items-center gap-2 font-semibold">
-                <span>${meta.icon}</span>
+                <span class="w-7 h-7 rounded-xl border flex items-center justify-center text-sm ${meta.chip}">${meta.icon}</span>
                 <span>${escapeHtml(cat)}</span>
               </div>
-              <div class="font-bold">
-                ${formatMoney(amt)} <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(${pct}%)</span>
+              <div class="text-right">
+                <span class="font-bold">${formatMoney(amount)}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 ml-1">(${pct}%)</span>
               </div>
             </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden p-0.5">
+            <div class="w-full h-2 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
               <div class="progress-fill h-full rounded-full bg-gradient-to-r ${meta.bar}" style="width: ${pct}%"></div>
             </div>
           </div>
@@ -1181,22 +1248,21 @@
 
     function renderRecentExpenses() {
       const container = document.getElementById('recentExpensesList');
-      const recent = state.expenses.slice(0, 4);
+      const recent = [...state.expenses].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
       if (recent.length === 0) {
-        container.innerHTML = `<div class="liquid-glass p-6 text-center text-xs text-slate-500 dark:text-slate-400">Sin movimientos recientes.</div>`;
+        container.innerHTML = `<div class="liquid-glass p-6 text-center text-xs text-slate-500 dark:text-slate-400">Toca "+ Gasto" para registrar el primer movimiento.</div>`;
         return;
       }
       container.innerHTML = recent.map(exp => expenseCardHtml(exp, false)).join('');
     }
 
-    function renderCategoryChips() {
+    function renderFilterModalControls() {
       const container = document.getElementById('categoryChipsContainer');
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const payerFilter = document.getElementById('filterPayer').value;
 
-      // Contar gastos que coinciden con búsqueda y pagador para mostrar contadores reales en los chips
+      // Contar gastos que coinciden con búsqueda y pagador para mostrar contadores reales
       const baseFiltered = state.expenses.filter(exp => {
-        const matchPayer = payerFilter === 'ALL' || exp.payer === payerFilter;
+        const matchPayer = activePayerFilter === 'ALL' || exp.payer === activePayerFilter;
         const matchSearch = !query || exp.desc.toLowerCase().includes(query) || normalizeCategory(exp.category).toLowerCase().includes(query);
         return matchPayer && matchSearch;
       });
@@ -1211,7 +1277,7 @@
       container.innerHTML = cats.map(cat => {
         const active = activeCategoryChip === cat;
         const count = counts[cat] || 0;
-        const label = cat === 'ALL' ? 'Todos' : `${CATEGORIES[cat].icon} ${cat}`;
+        const label = cat === 'ALL' ? '✨ Todas' : `${CATEGORIES[cat].icon} ${cat}`;
         const activeStyle = active
           ? 'bg-gradient-to-r from-sky-500/85 to-indigo-500/85 text-white border-sky-300/60 shadow-md shadow-sky-500/20'
           : 'bg-white/35 dark:bg-white/5 border-white/20 hover:bg-white/50 dark:hover:bg-white/10';
@@ -1221,9 +1287,9 @@
 
         return `
           <button type="button" data-chip-cat="${cat}"
-            class="cat-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-md transition shrink-0 cursor-pointer ${activeStyle}">
-            <span>${label}</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${badgeStyle}">${count}</span>
+            class="cat-chip flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-semibold border backdrop-blur-md transition cursor-pointer ${activeStyle}">
+            <span class="truncate">${label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold shrink-0 ${badgeStyle}">${count}</span>
           </button>
         `;
       }).join('');
@@ -1232,10 +1298,61 @@
         btn.addEventListener('click', () => {
           activeCategoryChip = btn.getAttribute('data-chip-cat');
           pendingDeleteId = null;
-          renderCategoryChips();
+          renderFilterModalControls();
           renderFullExpenseList();
         });
       });
+
+      // Resaltar botón de pagador activo
+      document.querySelectorAll('.payer-modal-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-payer-val') === activePayerFilter;
+        btn.classList.toggle('bg-sky-500/25', isSelected);
+        btn.classList.toggle('border-sky-400', isSelected);
+      });
+
+      // Resaltar botón de ordenamiento activo
+      document.querySelectorAll('.sort-modal-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-sort-val') === activeSortOption;
+        btn.classList.toggle('bg-indigo-500/25', isSelected);
+        btn.classList.toggle('border-indigo-400', isSelected);
+      });
+
+      // Actualizar badge de filtros activos y resumen en barra superior
+      let activeCount = 0;
+      if (activeCategoryChip !== 'ALL') activeCount++;
+      if (activePayerFilter !== 'ALL') activeCount++;
+      if (activeSortOption !== 'date-desc') activeCount++;
+
+      const badge = document.getElementById('activeFiltersBadge');
+      if (activeCount > 0) {
+        badge.textContent = activeCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const sortLabels = {
+        'date-desc': 'Más recientes',
+        'date-asc': 'Más antiguos',
+        'amount-desc': 'Mayor monto',
+        'amount-asc': 'Menor monto'
+      };
+      const catText = activeCategoryChip === 'ALL' ? 'Todas las categorías' : `${CATEGORIES[activeCategoryChip].icon} ${activeCategoryChip}`;
+      const payerText = activePayerFilter === 'ALL' ? '' : ` · Pagó ${activePayerFilter === 'p1' ? state.p1.name : state.p2.name}`;
+      document.getElementById('activeFilterSummaryPill').textContent = `${catText}${payerText} · ${sortLabels[activeSortOption]}`;
+    }
+
+    function openFilterModal() {
+      renderFilterModalControls();
+      const modal = document.getElementById('filterCenterModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFilterModal() {
+      const modal = document.getElementById('filterCenterModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     // Formateador de encabezados cronológicos estilo iOS ("Hoy", "Ayer" o fecha legible)
@@ -1256,8 +1373,8 @@
     function renderFullExpenseList() {
       const container = document.getElementById('fullExpenseList');
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const payerFilter = document.getElementById('filterPayer').value;
-      const sortBy = document.getElementById('sortExpenses').value;
+      const payerFilter = activePayerFilter;
+      const sortBy = activeSortOption;
 
       // Mostrar u ocultar botón limpiar búsqueda
       const clearBtn = document.getElementById('clearSearchBtn');
@@ -1727,19 +1844,51 @@
     });
 
     document.getElementById('searchInput').addEventListener('input', () => {
-      renderCategoryChips();
+      renderFilterModalControls();
       renderFullExpenseList();
     });
     document.getElementById('clearSearchBtn').addEventListener('click', () => {
       document.getElementById('searchInput').value = '';
-      renderCategoryChips();
+      renderFilterModalControls();
       renderFullExpenseList();
     });
-    document.getElementById('filterPayer').addEventListener('change', () => {
-      renderCategoryChips();
-      renderFullExpenseList();
+
+    // Eventos del menú desplegable flotante central de filtros
+    document.getElementById('openFilterModalBtn').addEventListener('click', openFilterModal);
+    document.getElementById('closeFilterModalBtn').addEventListener('click', closeFilterModal);
+    document.getElementById('applyFiltersCloseBtn').addEventListener('click', closeFilterModal);
+    document.getElementById('filterCenterModal').addEventListener('click', (e) => {
+      if (e.target.id === 'filterCenterModal') closeFilterModal();
     });
-    document.getElementById('sortExpenses').addEventListener('change', renderFullExpenseList);
+
+    document.querySelectorAll('.payer-modal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePayerFilter = btn.getAttribute('data-payer-val');
+        pendingDeleteId = null;
+        renderFilterModalControls();
+        renderFullExpenseList();
+      });
+    });
+
+    document.querySelectorAll('.sort-modal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSortOption = btn.getAttribute('data-sort-val');
+        pendingDeleteId = null;
+        renderFilterModalControls();
+        renderFullExpenseList();
+      });
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      activeCategoryChip = 'ALL';
+      activePayerFilter = 'ALL';
+      activeSortOption = 'date-desc';
+      pendingDeleteId = null;
+      renderFilterModalControls();
+      renderFullExpenseList();
+      showToast('Filtros restablecidos');
+    });
+
     document.getElementById('exportCsvBtn').addEventListener('click', exportToCsv);
 
     document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
